@@ -1,0 +1,31 @@
+services:
+  ragguard-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      RAGGUARD_DATABASE_URL: sqlite:////data/ragguard.sqlite
+      RAGGUARD_ENV: development
+    volumes:
+      - ragguard-data:/data
+      - ./configs:/app/configs:ro
+      - ./data:/app/data:ro
+      - ./docs_sample:/app/docs_sample:ro
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: ragguard
+      POSTGRES_PASSWORD: ragguard
+      POSTGRES_DB: ragguard
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+
+volumes:
+  ragguard-data:
+  postgres-data:

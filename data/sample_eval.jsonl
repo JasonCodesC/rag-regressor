@@ -1,0 +1,4 @@
+{"id":"q1","question":"How long do customers have to request a refund?","expected_answer":"Customers can request a refund within 30 days of purchase.","gold_doc_ids":["refund_policy"],"tags":["refunds"]}
+{"id":"q2","question":"Where can users reset their password?","expected_answer":"Users can reset their password from the account settings page.","gold_doc_ids":["password_reset"],"tags":["passwords"]}
+{"id":"q3","question":"How many projects can free accounts create?","expected_answer":"Free accounts can create up to 3 projects.","gold_doc_ids":["account_limits"],"tags":["limits"]}
+{"id":"q4","question":"How long does expedited shipping take?","expected_answer":"Expedited shipping takes 2 to 3 business days.","gold_doc_ids":["shipping_policy"],"tags":["shipping"]}

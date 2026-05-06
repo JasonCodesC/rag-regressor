@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ragguard/
+.uv-cache/
+uv.lock
+reports/*.html
+*.egg-info/
+dist/
+build/

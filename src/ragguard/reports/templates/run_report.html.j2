@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RAGGuard Run {{ run.id }}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 32px; color: #1f2937; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+    code { background: #f3f4f6; padding: 2px 4px; }
+    .passed { color: #047857; }
+    .failed, .regressed { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>RAGGuard Run Report</h1>
+  <h2>Run Metadata</h2>
+  <p><strong>ID:</strong> <code>{{ run.id }}</code></p>
+  <p><strong>Name:</strong> {{ run.name }} | <strong>Status:</strong> {{ run.status }}</p>
+  <p><strong>Started:</strong> {{ run.started_at }} | <strong>Finished:</strong> {{ run.finished_at }}</p>
+
+  <h2>Aggregate Metrics</h2>
+  <table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    {% for name, value in aggregate_metrics|dictsort %}
+    <tr><td>{{ name }}</td><td>{{ "%.4f"|format(value) }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Failure Buckets</h2>
+  <table>
+    <tr><th>Bucket</th><th>Count</th></tr>
+    {% for bucket, count in buckets|dictsort %}
+    <tr><td>{{ bucket }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Worst Examples</h2>
+  <table>
+    <tr><th>ID</th><th>Bucket</th><th>Question</th><th>Generated Answer</th></tr>
+    {% for result in worst_examples %}
+    <tr><td>{{ result.example_id }}</td><td>{{ result.failure_bucket }}</td><td>{{ result.question }}</td><td>{{ result.generated_answer }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Per-example Results</h2>
+  <table>
+    <tr><th>ID</th><th>Question</th><th>Expected</th><th>Generated</th><th>Retrieved Docs</th><th>Metrics</th><th>Bucket</th><th>Latency</th><th>Cost</th></tr>
+    {% for result in results %}
+    <tr>
+      <td>{{ result.example_id }}</td>
+      <td>{{ result.question }}</td>
+      <td>{{ result.expected_answer }}</td>
+      <td>{{ result.generated_answer }}</td>
+      <td>{% for chunk in result.retrieved_chunks %}{{ chunk.doc_id }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td><pre>{{ result.metrics }}</pre></td>
+      <td>{{ result.failure_bucket }}</td>
+      <td>{{ result.latency_ms }} ms</td>
+      <td>{{ result.estimated_cost_usd }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

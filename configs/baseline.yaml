@@ -1,0 +1,89 @@
+name: baseline
+
+dataset:
+  path: data/sample_eval.jsonl
+
+documents:
+  path: docs_sample
+  include:
+    - "*.md"
+    - "*.txt"
+  exclude:
+    - ".DS_Store"
+
+chunking:
+  strategy: recursive_text
+  chunk_size: 700
+  chunk_overlap: 100
+
+embedding:
+  provider: fake
+  model: fake-hash-embedding
+  dimensions: 256
+
+vector_store:
+  provider: numpy
+  persist_path: .ragguard/indexes/baseline
+
+retriever:
+  top_k: 5
+  score_threshold: null
+
+reranker:
+  provider: none
+
+generator:
+  provider: fake
+  model: fake-generator
+  temperature: 0.0
+  max_tokens: 512
+  system_prompt: |
+    You are a precise assistant. Answer only using the provided context.
+    If the context does not contain the answer, say "I don't know."
+
+judge:
+  provider: heuristic
+  model: heuristic
+  enabled: true
+
+metrics:
+  retrieval:
+    - recall_at_k
+    - precision_at_k
+    - mrr
+  answer:
+    - exact_match
+    - contains_expected_answer
+    - faithfulness_heuristic
+  system:
+    - latency
+    - token_count
+    - estimated_cost
+
+thresholds:
+  retrieval_recall_at_5_min: 0.75
+  answer_contains_expected_min: 0.70
+  faithfulness_min: 0.85
+  latency_p95_ms_max: 3000
+  cost_usd_max: 1.00
+
+regression_policy:
+  max_relative_cost_increase: 0.25
+  max_latency_p95_increase: 0.30
+  min_faithfulness_delta: -0.03
+  min_recall_delta: -0.02
+
+pricing:
+  generation:
+    input_per_1m_tokens_usd: 0.15
+    output_per_1m_tokens_usd: 0.60
+  embedding:
+    per_1m_tokens_usd: 0.02
+
+run:
+  continue_on_example_error: true
+
+output:
+  artifacts_dir: .ragguard/runs
+  save_retrieved_contexts: true
+  save_prompts: true
